@@ -1,0 +1,75 @@
+name: AI Video Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Topik video'
+        required: true
+      duration:
+        description: 'Durasi total (detik)'
+        default: '30'
+      style:
+        description: 'Gaya visual (tech/minimal/edu)'
+        default: 'tech'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Node deps
+        run: npm install
+
+      - name: Install Python deps
+        run: pip install -r scripts/requirements.txt
+
+      - name: 1) Generate storyboard (Gemini)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TOPIC: ${{ github.event.inputs.topic }}
+          DURATION: ${{ github.event.inputs.duration }}
+          STYLE: ${{ github.event.inputs.style }}
+        run: python scripts/generate_storyboard.py
+
+      - name: 2) Generate voice (edge-tts)
+        env:
+          TTS_VOICE: id-ID-ArdiNeural
+        run: python scripts/generate_voice.py
+
+      - name: 3) Generate images (HF / AI Horde / placeholder)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          AI_HORDE_KEY: ${{ secrets.AI_HORDE_KEY }}
+        run: python scripts/generate_images.py
+
+      - name: 4) Validate schema
+        run: python scripts/validate.py
+
+      - name: 5) Render (Remotion)
+        run: npx remotion render src/index.ts Main out/video.mp4 --concurrency=2
+
+      - name: 6) Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: out/video.mp4
+          retention-days: 14
