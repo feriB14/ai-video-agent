@@ -10,8 +10,8 @@ on:
         description: 'Durasi total (detik)'
         default: '30'
       style:
-        description: 'Gaya visual (tech/minimal/edu)'
-        default: 'tech'
+        description: 'Gaya visual (comic/tech/edu)'
+        default: 'comic'
 
 permissions:
   contents: read
@@ -20,20 +20,12 @@ jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
 
       - name: Install Node deps
         run: npm install
@@ -44,7 +36,7 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
-      - name: 1) Generate storyboard (Gemini)
+      - name: 1) Generate storyboard (komik, Gemini)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -53,12 +45,12 @@ jobs:
           STYLE: ${{ github.event.inputs.style }}
         run: python scripts/generate_storyboard.py
 
-      - name: 2) Generate voice (edge-tts)
+      - name: 2) Generate voice + BGM prosedural
         env:
           TTS_VOICE: id-ID-ArdiNeural
         run: python scripts/generate_voice.py
 
-      - name: 3) Generate images (HF / AI Horde / placeholder)
+      - name: 3) Generate images (karakter HF/Horde/placeholder)
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           AI_HORDE_KEY: ${{ secrets.AI_HORDE_KEY }}
@@ -67,7 +59,7 @@ jobs:
       - name: 4) Validate schema
         run: python scripts/validate.py
 
-      - name: 5) Render (Remotion)
+      - name: 5) Render (Remotion 720x1280)
         run: npx remotion render src/index.ts Main out/video.mp4 --concurrency=2
 
       - name: 6) Upload artifact

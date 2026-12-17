@@ -1,22 +1,17 @@
-# Output pipeline
 public/storyboard.json
 public/audio/*
 !public/audio/.gitkeep
 public/images/*
 !public/images/.gitkeep
+public/bgm/*
+!public/bgm/.gitkeep
 src/generated/
 out/
-
-# Rahasia lokal
 .env
 *.log
-
-# Node
 node_modules/
 npm-debug.log*
 package-lock.json
-
-# OS / editor
 .DS_Store
 *.swp
 .idea/
