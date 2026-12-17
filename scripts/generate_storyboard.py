@@ -4,6 +4,7 @@ import requests
 TOPIC    = os.environ.get("TOPIC", "AI di 2025")
 DURATION = int(os.environ.get("DURATION", "30"))
 STYLE    = os.environ.get("STYLE", "tech")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 
 PROMPT = f"""Kamu adalah sutradara video motion graphic berpengalaman.
 
@@ -67,7 +68,7 @@ def call_gemini():
     if not key:
         raise RuntimeError("GEMINI_API_KEY belum di-set")
     r = requests.post(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
         params={"key": key},
         json={
             "contents": [{"parts": [{"text": PROMPT}]}],
