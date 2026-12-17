@@ -4,7 +4,7 @@ import requests
 TOPIC    = os.environ.get("TOPIC", "AI di 2025")
 DURATION = int(os.environ.get("DURATION", "30"))
 STYLE    = os.environ.get("STYLE", "tech")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
 
 PROMPT = f"""Kamu adalah sutradara video motion graphic berpengalaman.
 
@@ -90,7 +90,7 @@ def call_groq():
         "https://api.groq.com/openai/v1/chat/completions",
         headers={"Authorization": f"Bearer {key}"},
         json={
-            "model": "llama-3.3-70b-versatile",
+            "model": "openai/gpt-oss-120b",
             "messages": [{"role": "user", "content": PROMPT}],
             "temperature": 0.85,
             "response_format": {"type": "json_object"},
