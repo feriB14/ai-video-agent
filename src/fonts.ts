@@ -6,12 +6,12 @@ import { loadFont as loadPopp  } from "@remotion/google-fonts/Poppins";
 import { loadFont as loadPlay  } from "@remotion/google-fonts/PlayfairDisplay";
 
 export const FONT_MAP: Record<string, string> = {
-  "Anton":            loadAnton("normal", {}).fontFamily,
-  "Bebas Neue":       loadBebas("normal", {}).fontFamily,
-  "Montserrat":       loadMont("normal",  {}).fontFamily,
-  "Inter":            loadInter("normal", {}).fontFamily,
-  "Poppins":          loadPopp("normal",  {}).fontFamily,
-  "Playfair Display": loadPlay("normal",  {}).fontFamily,
+  "Anton":            loadAnton("normal", { subsets: ["latin"], weights: ["400"] }).fontFamily,
+  "Bebas Neue":       loadBebas("normal", { subsets: ["latin"], weights: ["400"] }).fontFamily,
+  "Montserrat":       loadMont("normal",  { subsets: ["latin"], weights: ["400", "700"] }).fontFamily,
+  "Inter":            loadInter("normal", { subsets: ["latin"], weights: ["400", "700"] }).fontFamily,
+  "Poppins":          loadPopp("normal",  { subsets: ["latin"], weights: ["400", "700"] }).fontFamily,
+  "Playfair Display": loadPlay("normal",  { subsets: ["latin"], weights: ["400", "700"] }).fontFamily,
 };
 
 export function fontHeading(name: string) { return FONT_MAP[name] || FONT_MAP["Anton"]; }
